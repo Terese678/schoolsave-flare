@@ -10,13 +10,17 @@ import * as Contracts from "./index.js";
 
 declare module "@nomicfoundation/hardhat-ethers/types" {
   interface HardhatEthersHelpers extends HardhatEthersHelpersBase {
-  getContractFactory(name: 'SchoolSaveVault', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.SchoolSaveVault__factory>
+  getContractFactory(name: 'FtsoPriceHelper', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.FtsoPriceHelper__factory>
+getContractFactory(name: 'SchoolSaveVault', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.SchoolSaveVault__factory>
 
-  getContractAt(name: 'SchoolSaveVault', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.SchoolSaveVault>
+  getContractAt(name: 'FtsoPriceHelper', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.FtsoPriceHelper>
+getContractAt(name: 'SchoolSaveVault', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.SchoolSaveVault>
 
-  deployContract(name: 'SchoolSaveVault', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.SchoolSaveVault>
+  deployContract(name: 'FtsoPriceHelper', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.FtsoPriceHelper>
+deployContract(name: 'SchoolSaveVault', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.SchoolSaveVault>
 
-  deployContract(name: 'SchoolSaveVault', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.SchoolSaveVault>
+  deployContract(name: 'FtsoPriceHelper', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.FtsoPriceHelper>
+deployContract(name: 'SchoolSaveVault', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.SchoolSaveVault>
 
     // default types
     getContractFactory(

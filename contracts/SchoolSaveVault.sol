@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import {FtsoPriceHelper} from "./FtsoPriceHelper.sol";
+
 contract SchoolSaveVault {
     // One savings goal. Each goal is fully independent of every other goal.
     struct Goal {
@@ -21,6 +23,9 @@ contract SchoolSaveVault {
     uint256 public constant FEE_BASIS_POINTS = 150;
     address public immutable feeCollector;
 
+    // Used to convert saved/target amounts into USD for the progress display.
+    FtsoPriceHelper public immutable priceHelper;
+
     event GoalCreated(uint256 indexed goalId, address indexed owner, uint256 targetAmount, uint256 deadline, string label);
     event ContributionMade(uint256 indexed goalId, address indexed contributor, uint256 amount, uint256 newSaved);
     event TargetIncreased(uint256 indexed goalId, uint256 newTargetAmount);
@@ -28,8 +33,9 @@ contract SchoolSaveVault {
     event GoalReleased(uint256 indexed goalId, address indexed payoutAddress, uint256 amountPaid, uint256 fee);
 
     // The fee collector is fixed at deployment since it should not change after real funds start flowing through the contract.
-    constructor(address _feeCollector) {
+    constructor(address _feeCollector, address _priceHelper) {
         feeCollector = _feeCollector;
+        priceHelper = FtsoPriceHelper(_priceHelper);
     }
 
     // Creates a new goal and returns its id. The target must be positive and the deadline must be in the future, otherwise the goal makes no sense.
@@ -131,5 +137,16 @@ contract SchoolSaveVault {
         target = g.targetAmount;
         remainingAmount = g.saved >= g.targetAmount ? 0 : g.targetAmount - g.saved;
         secondsRemaining = block.timestamp >= g.deadline ? 0 : g.deadline - block.timestamp;
+    }
+
+    // Same numbers as getProgress(), but converted to USD cents — lets the
+    // frontend show a parent "$X of $Y" instead of raw FLR.
+    function getProgressUsd(uint256 goalId)
+        external
+        returns (uint256 savedUsdCents, uint256 targetUsdCents)
+    {
+        Goal storage g = goals[goalId];
+        savedUsdCents = priceHelper.flrWeiToUsdCents(g.saved);
+        targetUsdCents = priceHelper.flrWeiToUsdCents(g.targetAmount);
     }
 }
