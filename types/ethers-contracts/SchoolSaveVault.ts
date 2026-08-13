@@ -6,7 +6,7 @@ import type { TypedContractEvent, TypedDeferredTopicFilter, TypedEventLog, Typed
   
 
   export interface SchoolSaveVaultInterface extends Interface {
-    getFunction(nameOrSignature: "FEE_BASIS_POINTS" | "contribute" | "createGoal" | "extendDeadline" | "feeCollector" | "getProgress" | "goals" | "increaseTarget" | "nextGoalId" | "release"): FunctionFragment;
+    getFunction(nameOrSignature: "FEE_BASIS_POINTS" | "contribute" | "createGoal" | "extendDeadline" | "feeCollector" | "getProgress" | "getProgressUsd" | "goals" | "increaseTarget" | "nextGoalId" | "priceHelper" | "release"): FunctionFragment;
 
     getEvent(nameOrSignatureOrTopic: "ContributionMade" | "DeadlineExtended" | "GoalCreated" | "GoalReleased" | "TargetIncreased"): EventFragment;
 
@@ -16,9 +16,11 @@ encodeFunctionData(functionFragment: 'createGoal', values: [AddressLike, BigNumb
 encodeFunctionData(functionFragment: 'extendDeadline', values: [BigNumberish, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'feeCollector', values?: undefined): string;
 encodeFunctionData(functionFragment: 'getProgress', values: [BigNumberish]): string;
+encodeFunctionData(functionFragment: 'getProgressUsd', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'goals', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'increaseTarget', values: [BigNumberish, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'nextGoalId', values?: undefined): string;
+encodeFunctionData(functionFragment: 'priceHelper', values?: undefined): string;
 encodeFunctionData(functionFragment: 'release', values: [BigNumberish]): string;
 
     decodeFunctionResult(functionFragment: 'FEE_BASIS_POINTS', data: BytesLike): Result;
@@ -27,9 +29,11 @@ decodeFunctionResult(functionFragment: 'createGoal', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'extendDeadline', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'feeCollector', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'getProgress', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'getProgressUsd', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'goals', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'increaseTarget', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'nextGoalId', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'priceHelper', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'release', data: BytesLike): Result;
   }
 
@@ -176,6 +180,14 @@ decodeFunctionResult(functionFragment: 'release', data: BytesLike): Result;
     
 
     
+    getProgressUsd: TypedContractMethod<
+      [goalId: BigNumberish, ],
+      [[bigint, bigint] & {savedUsdCents: bigint, targetUsdCents: bigint }],
+      'nonpayable'
+    >
+    
+
+    
     goals: TypedContractMethod<
       [arg0: BigNumberish, ],
       [[string, string, bigint, bigint, bigint, boolean, string] & {owner: string, payoutAddress: string, targetAmount: bigint, deadline: bigint, saved: bigint, released: boolean, label: string }],
@@ -195,6 +207,14 @@ decodeFunctionResult(functionFragment: 'release', data: BytesLike): Result;
     nextGoalId: TypedContractMethod<
       [],
       [bigint],
+      'view'
+    >
+    
+
+    
+    priceHelper: TypedContractMethod<
+      [],
+      [string],
       'view'
     >
     
@@ -240,6 +260,11 @@ getFunction(nameOrSignature: 'getProgress'): TypedContractMethod<
       [[bigint, bigint, bigint, bigint] & {saved: bigint, target: bigint, remainingAmount: bigint, secondsRemaining: bigint }],
       'view'
     >;
+getFunction(nameOrSignature: 'getProgressUsd'): TypedContractMethod<
+      [goalId: BigNumberish, ],
+      [[bigint, bigint] & {savedUsdCents: bigint, targetUsdCents: bigint }],
+      'nonpayable'
+    >;
 getFunction(nameOrSignature: 'goals'): TypedContractMethod<
       [arg0: BigNumberish, ],
       [[string, string, bigint, bigint, bigint, boolean, string] & {owner: string, payoutAddress: string, targetAmount: bigint, deadline: bigint, saved: bigint, released: boolean, label: string }],
@@ -253,6 +278,11 @@ getFunction(nameOrSignature: 'increaseTarget'): TypedContractMethod<
 getFunction(nameOrSignature: 'nextGoalId'): TypedContractMethod<
       [],
       [bigint],
+      'view'
+    >;
+getFunction(nameOrSignature: 'priceHelper'): TypedContractMethod<
+      [],
+      [string],
       'view'
     >;
 getFunction(nameOrSignature: 'release'): TypedContractMethod<
