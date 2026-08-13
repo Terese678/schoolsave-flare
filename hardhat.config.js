@@ -29,6 +29,14 @@ export default {
       chainId: 677,
       accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
     },
+
+    // Flare testnet, used to test FTSO integration before Flare mainnet.
+    coston2: {
+      type: "http",
+      url: "https://coston2-api.flare.network/ext/C/rpc",
+      chainId: 114,
+      accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
+    },
   },
 
   etherscan: {
