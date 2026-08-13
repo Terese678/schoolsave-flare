@@ -8,6 +8,9 @@ import "./App.css";
 // Not a live price feed, its just gives users a rough sense of scale.
 const BOT_TO_NAIRA_RATE = 50000;
 
+// Read-only RPC for Coston2, used for every view call in this file.
+const COSTON2_RPC = "https://coston2-api.flare.network/ext/C/rpc";
+
 // Formats a BOT amount (string or number) as an illustrative Naira estimate,
 // e.g. "0.01" -> "≈ ₦500". Used next to every BOT figure shown to the user.
 function toNaira(botAmount) {
@@ -37,6 +40,7 @@ function App() {
   const [payoutAddress, setPayoutAddress] = useState("");
   const [contributionAmount, setContributionAmount] = useState("");
   const [progress, setProgress] = useState(null);
+  const [progressUsd, setProgressUsd] = useState(null);
   const [nudgeMessage, setNudgeMessage] = useState("");
 
   // Which side of the app is showing. "track" = My Goals, Progress, Why
@@ -83,7 +87,7 @@ function App() {
   // WILL be assigned to the next created goal, so the most recently created
   // goal (if any exist) is nextGoalId - 1. If nextGoalId is 0, no goal exists yet.
   async function detectLatestGoalId() {
-    const provider = new JsonRpcProvider("https://rpc.botchain.ai");
+    const provider = new JsonRpcProvider(COSTON2_RPC);
     const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
     const nextId = await contract.nextGoalId();
     if (nextId > 0n) {
@@ -98,7 +102,7 @@ function App() {
   async function loadProgress(goalId) {
     if (goalId === null || goalId === undefined) return;
 
-    const provider = new JsonRpcProvider("https://rpc.botchain.ai");
+    const provider = new JsonRpcProvider(COSTON2_RPC);
     const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
     const result = await contract.getProgress(goalId);
     const progressData = {
@@ -108,6 +112,18 @@ function App() {
       secondsRemaining: Number(result.secondsRemaining),
     };
     setProgress(progressData);
+
+    // Real oracle-backed USD figures, pulled straight from Flare's FTSOv2 feed.
+    try {
+      const usdResult = await contract.getProgressUsd.staticCall(goalId);
+      setProgressUsd({
+        saved: (Number(usdResult[0]) / 100).toFixed(2),
+        target: (Number(usdResult[1]) / 100).toFixed(2),
+      });
+    } catch {
+      // If the USD call fails for any reason, the FLR numbers still work fine on their own.
+      setProgressUsd(null);
+    }
 
     try {
       const goalData = await contract.goals(goalId);
@@ -133,7 +149,7 @@ function App() {
   // so the My Goals list can show the full history, not just the latest one.
   async function fetchAllGoals() {
     setGoalsLoading(true);
-    const provider = new JsonRpcProvider("https://rpc.botchain.ai");
+    const provider = new JsonRpcProvider(COSTON2_RPC);
     const contract = new Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
     const nextId = await contract.nextGoalId();
 
@@ -437,6 +453,9 @@ function App() {
                     <span className="stat-naira">{toNaira(progress.remainingAmount)}</span>
                   </div>
                 </div>
+                {progressUsd && (
+                  <p className="stat-naira">≈ ${progressUsd.saved} of ${progressUsd.target} (live Flare price feed)</p>
+                )}
                 <p className="time-remaining">{formatTimeRemaining(progress.secondsRemaining)}</p>
                 {nudgeMessage && <p className="nudge-message">{nudgeMessage}</p>}
                 <button className="btn-secondary" onClick={handleRelease} disabled={!isReleasable}>
