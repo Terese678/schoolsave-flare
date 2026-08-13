@@ -11,7 +11,7 @@ export default {
   plugins: [hardhatToolboxMochaEthersPlugin, hardhatVerify],
 
   // Must match the version used in the .sol files.
-  solidity: "0.8.24",
+  solidity: "0.8.25",
 
   networks: {
     // BOT Chain testnet, used for all development and testing before mainnet.
